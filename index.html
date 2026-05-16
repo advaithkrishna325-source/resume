@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumake | Professional Resume Builder</title>
+    <meta name="description" content="Build and download professional resumes instantly with our modern resume builder.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- html2pdf.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="logo-icon">📄</span>
+            <h1>Resu<span>make</span></h1>
+        </div>
+        <div class="nav-actions">
+            <div id="userProfile" class="user-profile hidden">
+                <button id="dashboardBtn" class="btn-text">My Resumes</button>
+                <span id="userEmail"></span>
+                <button id="logoutBtn" class="btn-text">Logout</button>
+            </div>
+            <button id="saveBtn" class="btn-secondary hidden">
+                Save Progress
+            </button>
+            <button id="downloadBtn" class="btn-primary">
+                <span class="icon">📥</span> Download PDF
+            </button>
+        </div>
+    </nav>
+
+    <main class="app-container">
+        <!-- Input Section -->
+        <aside class="editor-panel">
+            <div class="panel-header">
+                <h2>Build Your Resume</h2>
+                <p>Fill in your details below</p>
+            </div>
+
+            <div class="template-selector">
+                <label>Choose Template</label>
+                <div class="template-options">
+                    <button class="tpl-btn active" data-template="modern">
+                        <div class="tpl-preview modern"></div>
+                        <span>Modern</span>
+                    </button>
+                    <button class="tpl-btn" data-template="classic">
+                        <div class="tpl-preview classic"></div>
+                        <span>Classic</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-sections">
+                <!-- Personal Info -->
+                <section class="form-section">
+                    <div class="section-trigger">
+                        <h3>Personal Information</h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="input-group">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" placeholder="John Doe" class="data-input">
+                        </div>
+                        <div class="input-group">
+                            <label for="jobTitle">Job Title</label>
+                            <input type="text" id="jobTitle" placeholder="Senior Software Engineer" class="data-input">
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" placeholder="john@example.com" class="data-input">
+                            </div>
+                            <div class="input-group">
+                                <label for="phone">Phone</label>
+                                <input type="tel" id="phone" placeholder="+1 234 567 890" class="data-input">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" placeholder="New York, NY" class="data-input">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Professional Summary -->
+                <section class="form-section">
+                    <div class="section-trigger">
+                        <h3>Professional Summary</h3>
+                    </div>
+                    <div class="section-content">
+                        <textarea id="summary" placeholder="Briefly describe your professional background and key achievements..." class="data-input"></textarea>
+                    </div>
+                </section>
+
+                <!-- Experience -->
+                <section class="form-section">
+                    <div class="section-trigger">
+                        <h3>Work Experience</h3>
+                    </div>
+                    <div class="section-content" id="experienceList">
+                        <div class="dynamic-item">
+                            <input type="text" placeholder="Company Name" class="data-input company">
+                            <input type="text" placeholder="Role" class="data-input role">
+                            <div class="input-row">
+                                <input type="text" placeholder="Duration (e.g. 2020 - Present)" class="data-input duration">
+                            </div>
+                            <textarea placeholder="Key responsibilities..." class="data-input description"></textarea>
+                        </div>
+                        <button class="add-btn" onclick="addItem('experienceList')">+ Add Experience</button>
+                    </div>
+                </section>
+
+                <!-- Education -->
+                <section class="form-section">
+                    <div class="section-trigger">
+                        <h3>Education</h3>
+                    </div>
+                    <div class="section-content" id="educationList">
+                        <div class="dynamic-item">
+                            <input type="text" placeholder="University/School" class="data-input school">
+                            <input type="text" placeholder="Degree" class="data-input degree">
+                            <input type="text" placeholder="Year" class="data-input year">
+                        </div>
+                        <button class="add-btn" onclick="addItem('educationList')">+ Add Education</button>
+                    </div>
+                </section>
+
+                <!-- Skills -->
+                <section class="form-section">
+                    <div class="section-trigger">
+                        <h3>Skills</h3>
+                    </div>
+                    <div class="section-content">
+                        <input type="text" id="skills" placeholder="React, Node.js, Python, UI Design..." class="data-input">
+                        <p class="input-hint">Separate skills with commas</p>
+                    </div>
+                </section>
+            </div>
+        </aside>
+
+        <!-- Preview Section -->
+        <section class="preview-panel">
+            <div class="preview-header">
+                <span>Live Preview</span>
+            </div>
+            <div class="resume-wrapper">
+                <div id="resumePreview" class="template-modern">
+                    <!-- Preview content will be injected here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal">&times;</button>
+            <div class="auth-box">
+                <h2 id="authTitle">Sign In to Download</h2>
+                <p id="authSubtitle">Please sign in or create an account to download your professional resume.</p>
+                
+                <form id="authForm">
+                    <div class="input-group">
+                        <label for="authEmail">Email Address</label>
+                        <input type="email" id="authEmail" placeholder="you@example.com" required class="data-input">
+                    </div>
+                    <div class="input-group">
+                        <label for="authPassword">Password</label>
+                        <input type="password" id="authPassword" placeholder="••••••••" required class="data-input">
+                    </div>
+                    <button type="submit" id="authSubmitBtn" class="btn-primary w-full">Sign In</button>
+                </form>
+
+                <div class="auth-switch">
+                    <p id="switchText">Don't have an account? <a href="#" id="toggleAuthBtn">Sign Up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Modal -->
+    <div id="dashboardModal" class="modal">
+        <div class="modal-content dashboard-content">
+            <button class="close-modal" id="closeDashboard">&times;</button>
+            <div class="dashboard-header">
+                <h2>My Saved Resumes</h2>
+                <p>View or download your previously saved resumes.</p>
+            </div>
+            <div id="resumesList" class="resumes-grid">
+                <!-- Resumes will be loaded here -->
+                <div class="loading-state">Loading your resumes...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
